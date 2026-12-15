@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-mli
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.mlimarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-mli")
+  (:iri-base "https://itonami.cloud/ns/mli-market-entry-compliance#")
+
+  (class :mli-market-entry-compliance/RccmEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/entityId)
+    (:required [:mli-market-entry-compliance/entityId :mli-market-entry-compliance/legalName :mli-market-entry-compliance/registrationDate :mli-market-entry-compliance/entityStatus :mli-market-entry-compliance/jurisdictionCode])
+    (:invariant "An RCCM entity must have jurisdictionCode equal to 'MLI' and a valid registrationDate before any filing draft can be created.")
+    (:meaning "governed-entity"))
+
+  (class :mli-market-entry-compliance/NifRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/nifId)
+    (:required [:mli-market-entry-compliance/nifId :mli-market-entry-compliance/linkedEntityId :mli-market-entry-compliance/verificationStatus :mli-market-entry-compliance/verificationDate :mli-market-entry-compliance/isFlagshipRisk :mli-market-entry-compliance/entityId])
+    (:invariant "A filing draft cannot proceed past the Governor's nif-unverified check unless the linked NifRecord has verificationStatus of 'verified'.")
+    (:meaning "compliance-gate"))
+
+  (class :mli-market-entry-compliance/SpecBasisCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/catalogEntryId)
+    (:required [:mli-market-entry-compliance/catalogEntryId :mli-market-entry-compliance/sourceAuthority :mli-market-entry-compliance/regulationCode :mli-market-entry-compliance/effectiveDate :mli-market-entry-compliance/isVerified :mli-market-entry-compliance/checkResultId])
+    (:invariant "A jurisdiction not present in the SpecBasisCatalogEntry with isVerified=true has no spec-basis; the Governor must reject with spec-basis fai")
+    (:meaning "evidence-basis"))
+
+  (class :mli-market-entry-compliance/FilingDraft
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/draftId)
+    (:required [:mli-market-entry-compliance/draftId :mli-market-entry-compliance/linkedEntityId :mli-market-entry-compliance/engagementFeeAmount :mli-market-entry-compliance/draftTimestamp :mli-market-entry-compliance/isDoubleDraft :mli-market-entry-compliance/entityId])
+    (:invariant "The 7 Governor checks must execute in strict priority order (1 through 7); a failure at any priority halts evaluation of subsequent checks.")
+    (:meaning "evaluation-orchestrator"))
+
+  (class :mli-market-entry-compliance/GovernorCheckResult
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/checkResultId)
+    (:required [:mli-market-entry-compliance/checkResultId :mli-market-entry-compliance/checkPriority :mli-market-entry-compliance/checkName :mli-market-entry-compliance/passed :mli-market-entry-compliance/evaluationTimestamp :mli-market-entry-compliance/draftId])
+    (:invariant "AuditLedgerEntry records are immutable once appended; no update or deletion operation is permitted on the ledger.")
+    (:meaning "audit-trail"))
+
+  (class :mli-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mli-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mli-market-entry-compliance/ledgerEntryId)
+    (:required [:mli-market-entry-compliance/ledgerEntryId :mli-market-entry-compliance/actionType :mli-market-entry-compliance/actorId :mli-market-entry-compliance/recordedAt :mli-market-entry-compliance/isImmutable :mli-market-entry-compliance/draftId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record in the langchain-store-backed DatomicStore ledger."))
+
+  (relation :mli-market-entry-compliance/entityHasNifRecord
+    (:from :mli-market-entry-compliance/RccmEntity)
+    (:to :mli-market-entry-compliance/NifRecord)
+    (:foreign-key :mli-market-entry-compliance/entityId))
+
+  (relation :mli-market-entry-compliance/entityHasFilingDraft
+    (:from :mli-market-entry-compliance/RccmEntity)
+    (:to :mli-market-entry-compliance/FilingDraft)
+    (:foreign-key :mli-market-entry-compliance/entityId))
+
+  (relation :mli-market-entry-compliance/filingDraftEvaluatedByGovernor
+    (:from :mli-market-entry-compliance/FilingDraft)
+    (:to :mli-market-entry-compliance/GovernorCheckResult)
+    (:foreign-key :mli-market-entry-compliance/draftId))
+
+  (relation :mli-market-entry-compliance/governorCheckReferencesSpecBasis
+    (:from :mli-market-entry-compliance/GovernorCheckResult)
+    (:to :mli-market-entry-compliance/SpecBasisCatalogEntry)
+    (:foreign-key :mli-market-entry-compliance/checkResultId))
+
+  (relation :mli-market-entry-compliance/actionRecordedInAuditLedger
+    (:from :mli-market-entry-compliance/FilingDraft)
+    (:to :mli-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :mli-market-entry-compliance/draftId))
+
+  (action :mli-market-entry-compliance/register-rccm-entity
+    (:target :mli-market-entry-compliance/RccmEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new RCCM entity record from verified OHADA registration data."))
+
+  (action :mli-market-entry-compliance/verify-nif-record
+    (:target :mli-market-entry-compliance/NifRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run a DGI verification check on an NIF record and update its verification status."))
+
+  (action :mli-market-entry-compliance/submit-filing-draft
+    (:target :mli-market-entry-compliance/FilingDraft)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a filing draft from draft state to submitted, triggering Governor evaluation."))
+
+  (action :mli-market-entry-compliance/evaluate-governor-checks
+    (:target :mli-market-entry-compliance/GovernorCheckResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute the 7 hard compliance checks in priority order against a submitted filing draft."))
+
+  (action :mli-market-entry-compliance/append-audit-ledger-entry
+    (:target :mli-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the append-only audit ledger via langchain-store."))
+
+)
