@@ -8,19 +8,19 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace appendAuditLedgerEntry {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actionType: {
-      displayName: 'ActionType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    actorId: {
-      displayName: 'ActorId';
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,10 +29,10 @@ export namespace appendAuditLedgerEntry {
       nullable: false;
       type: 'timestamp';
     };
-    draftId: {
-      displayName: 'DraftId';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -53,23 +53,35 @@ export namespace appendAuditLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    isImmutable: {
-      displayName: 'IsImmutable';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    ledgerEntryId: {
-      displayName: 'LedgerEntryId';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recordedAt: {
-      displayName: 'RecordedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +98,16 @@ export namespace appendAuditLedgerEntry {
   };
 
   /**
-   * Append an immutable entry to the append-only audit ledger via langchain-store.
+   * Record a verified crosswalk edge from ISO3166-MLI.
    */
   export interface Params {
-    readonly actionType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly actorId: ActionParam.PrimitiveType<'string'>;
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly draftId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +115,15 @@ export namespace appendAuditLedgerEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly ledgerEntryId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace appendAuditLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Append an immutable entry to the append-only audit ledger via langchain-store.
+     * Record a verified crosswalk edge from ISO3166-MLI.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: appendAuditLedgerEntry.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<appendAuditLedgerEntry.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Append an immutable entry to the append-only audit ledger via langchain-store.
+ * Record a verified crosswalk edge from ISO3166-MLI.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actionType
- * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [draftId]
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
- * @param {ActionParam.PrimitiveType<"string">} ledgerEntryId
- * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface appendAuditLedgerEntry extends ActionDefinition<appendAuditLedgerEntry.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'appendAuditLedgerEntry';
-    description: 'Append an immutable entry to the append-only audit ledger via langchain-store.';
-    displayName: 'Append Audit Ledger Entry';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISO3166-MLI.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      AuditLedgerEntry: {
+      Iso3166MliCrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: appendAuditLedgerEntry.ParamsDefinition;
-    rid: 'ri.action.append-audit-ledger-entry';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'append-audit-ledger-entry';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: appendAuditLedgerEntry.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'appendAuditLedgerEntry';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'append-audit-ledger-entry';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const appendAuditLedgerEntry: appendAuditLedgerEntry = {
-  apiName: 'appendAuditLedgerEntry',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'append-audit-ledger-entry',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };

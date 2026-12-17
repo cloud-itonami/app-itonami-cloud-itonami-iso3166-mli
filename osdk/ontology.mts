@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,290 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRccmEntity = defineObject({
-  apiName: "RccmEntity",
-  displayName: "RCCM Entity",
-  pluralDisplayName: "RCCM Entitys",
-  description: "A commercial and legal entity registered under Mali's RCCM (Registre du Commerce et du Crédit Mobilier) at OHADA headquarters.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIso3166MliSchemeEntry = defineObject({
+  apiName: "Iso3166MliSchemeEntry",
+  displayName: "ISO3166-MLI Scheme Entry",
+  pluralDisplayName: "ISO3166-MLI Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISO3166-MLI).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    legalName: str(),
-    registrationDate: ts(),
-    entityStatus: str(),
-    jurisdictionCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objNifRecord = defineObject({
-  apiName: "NifRecord",
-  displayName: "NIF Verification Record",
-  pluralDisplayName: "NIF Verification Records",
-  description: "A tax identification number (NIF) verification record issued by DGI (Direction Générale des Impôts) of Mali.",
-  primaryKeyPropertyApiName: "nifId",
-  titlePropertyApiName: "nifId",
+export const objIso3166MliConceptNode = defineObject({
+  apiName: "Iso3166MliConceptNode",
+  displayName: "ISO3166-MLI Concept Node",
+  pluralDisplayName: "ISO3166-MLI Concept Nodes",
+  description: "Deterministic classification node implementing oac.KuniChiikiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    nifId: str(),
-    linkedEntityId: str(),
-    verificationStatus: str(),
-    verificationDate: ts(),
-    isFlagshipRisk: bool(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSpecBasisCatalogEntry = defineObject({
-  apiName: "SpecBasisCatalogEntry",
-  displayName: "Spec-Basis Catalog Entry",
-  pluralDisplayName: "Spec-Basis Catalog Entrys",
-  description: "A verified regulatory specification entry grounded in ARMDS, DGMP-DSP, RCCM-OHADA, or NIF-DGI government sources.",
-  primaryKeyPropertyApiName: "catalogEntryId",
-  titlePropertyApiName: "catalogEntryId",
+export const objIso3166MliCrosswalkEdge = defineObject({
+  apiName: "Iso3166MliCrosswalkEdge",
+  displayName: "ISO3166-MLI Crosswalk Edge",
+  pluralDisplayName: "ISO3166-MLI Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISO3166-MLI concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    catalogEntryId: str(),
-    sourceAuthority: str(),
-    regulationCode: str(),
-    effectiveDate: ts(),
-    isVerified: bool(),
-    checkResultId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFilingDraft = defineObject({
-  apiName: "FilingDraft",
-  displayName: "Filing Draft",
-  pluralDisplayName: "Filing Drafts",
-  description: "A draft market-entry filing record constructed by the registry module before submission.",
-  primaryKeyPropertyApiName: "draftId",
-  titlePropertyApiName: "draftId",
+export const objIso3166MliReceipt = defineObject({
+  apiName: "Iso3166MliReceipt",
+  displayName: "ISO3166-MLI Yataverse Receipt",
+  pluralDisplayName: "ISO3166-MLI Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISO3166-MLI.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    draftId: str(),
-    linkedEntityId: str(),
-    engagementFeeAmount: dbl(),
-    draftTimestamp: ts(),
-    isDoubleDraft: bool(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGovernorCheckResult = defineObject({
-  apiName: "GovernorCheckResult",
-  displayName: "Governor Check Result",
-  pluralDisplayName: "Governor Check Results",
-  description: "The outcome of one of the 7 hard compliance checks executed by the Market-Entry Compliance Governor.",
-  primaryKeyPropertyApiName: "checkResultId",
-  titlePropertyApiName: "checkResultId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    checkResultId: str(),
-    checkPriority: int(),
-    checkName: str(),
-    passed: bool(),
-    evaluationTimestamp: ts(),
-    draftId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only audit record in the langchain-store-backed DatomicStore ledger.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    ledgerEntryId: str(),
-    actionType: str(),
-    actorId: str(),
-    recordedAt: ts(),
-    isImmutable: bool(),
-    draftId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkEntityHasNifRecord = defineLink({
-  apiName: "entityHasNifRecord",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRccmEntity,
+    object: objIso3166MliSchemeEntry,
     metadata: {
-      apiName: "nifRecords",
-      displayName: "nifRecords",
-      pluralDisplayName: "nifRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objNifRecord,
+    object: objIso3166MliConceptNode,
     metadata: {
-      apiName: "parentEntity",
-      displayName: "parentEntity",
-      pluralDisplayName: "parentEntity",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkEntityHasFilingDraft = defineLink({
-  apiName: "entityHasFilingDraft",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objRccmEntity,
+    object: objIso3166MliConceptNode,
     metadata: {
-      apiName: "filingDrafts",
-      displayName: "filingDrafts",
-      pluralDisplayName: "filingDrafts",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilingDraft,
+    object: objIso3166MliCrosswalkEdge,
     metadata: {
-      apiName: "parentEntity",
-      displayName: "parentEntity",
-      pluralDisplayName: "parentEntity",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkFilingDraftEvaluatedByGovernor = defineLink({
-  apiName: "filingDraftEvaluatedByGovernor",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objFilingDraft,
+    object: objIso3166MliSchemeEntry,
     metadata: {
-      apiName: "checkResults",
-      displayName: "checkResults",
-      pluralDisplayName: "checkResults",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorCheckResult,
+    object: objIso3166MliReceipt,
     metadata: {
-      apiName: "evaluatedDraft",
-      displayName: "evaluatedDraft",
-      pluralDisplayName: "evaluatedDraft",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "draftId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkGovernorCheckReferencesSpecBasis = defineLink({
-  apiName: "governorCheckReferencesSpecBasis",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "iso3166MliToRepositoryAnchor",
   one: {
-    object: objGovernorCheckResult,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "referencedSpecBasisEntries",
-      displayName: "referencedSpecBasisEntries",
-      pluralDisplayName: "referencedSpecBasisEntries",
+      apiName: "iso3166MliGovernedRecords",
+      displayName: "iso3166MliGovernedRecords",
+      pluralDisplayName: "iso3166MliGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSpecBasisCatalogEntry,
+    object: objIso3166MliSchemeEntry,
     metadata: {
-      apiName: "referencingCheckResult",
-      displayName: "referencingCheckResult",
-      pluralDisplayName: "referencingCheckResult",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "checkResultId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkActionRecordedInAuditLedger = defineLink({
-  apiName: "actionRecordedInAuditLedger",
+export const linkToCanonicalParent = defineLink({
+  apiName: "iso3166MliToCanonicalParent",
   one: {
-    object: objFilingDraft,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "auditLedgerEntries",
-      displayName: "auditLedgerEntries",
-      pluralDisplayName: "auditLedgerEntries",
+      apiName: "iso3166MliSchemeItems",
+      displayName: "iso3166MliSchemeItems",
+      pluralDisplayName: "iso3166MliSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditLedgerEntry,
+    object: objIso3166MliSchemeEntry,
     metadata: {
-      apiName: "sourceFilingDraft",
-      displayName: "sourceFilingDraft",
-      pluralDisplayName: "sourceFilingDraft",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "draftId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterRccmEntity = defineCreateObjectAction({
-  objectType: objRccmEntity,
-  apiName: "register-rccm-entity",
-  displayName: "Register RCCM Entity",
-  description: "Create a new RCCM entity record from verified OHADA registration data.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIso3166MliSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISO3166-MLI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    legalName: reqStr(),
-    registrationDate: reqTs(),
-    entityStatus: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -321,17 +363,17 @@ export const actionRegisterRccmEntity = defineCreateObjectAction({
   },
 });
 
-export const actionVerifyNifRecord = defineCreateObjectAction({
-  objectType: objNifRecord,
-  apiName: "verify-nif-record",
-  displayName: "Verify NIF Record",
-  description: "Run a DGI verification check on an NIF record and update its verification status.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIso3166MliConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISO3166-MLI concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    nifId: reqStr(),
-    linkedEntityId: reqStr(),
-    verificationStatus: reqStr(),
-    verificationDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,55 +382,17 @@ export const actionVerifyNifRecord = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitFilingDraft = defineCreateObjectAction({
-  objectType: objFilingDraft,
-  apiName: "submit-filing-draft",
-  displayName: "Submit Filing Draft",
-  description: "Transition a filing draft from draft state to submitted, triggering Governor evaluation.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIso3166MliCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISO3166-MLI.",
   status: "active",
   parameterConfiguration: {
-    draftId: reqStr(),
-    linkedEntityId: reqStr(),
-    engagementFeeAmount: reqDbl(),
-    draftTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEvaluateGovernorChecks = defineCreateObjectAction({
-  objectType: objGovernorCheckResult,
-  apiName: "evaluate-governor-checks",
-  displayName: "Evaluate Governor Checks",
-  description: "Execute the 7 hard compliance checks in priority order against a submitted filing draft.",
-  status: "active",
-  parameterConfiguration: {
-    checkResultId: reqStr(),
-    checkPriority: reqInt(),
-    checkName: reqStr(),
-    passed: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "append-audit-ledger-entry",
-  displayName: "Append Audit Ledger Entry",
-  description: "Append an immutable entry to the append-only audit ledger via langchain-store.",
-  status: "active",
-  parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    actionType: reqStr(),
-    actorId: reqStr(),
-    recordedAt: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
