@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorCheckResult } from './GovernorCheckResult.js';
+import type { Iso3166MliSchemeEntry } from './Iso3166MliSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,50 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SpecBasisCatalogEntry {
+export namespace Iso3166MliReceipt {
   export type PropertyKeys =
-    | 'catalogEntryId'
-    | 'checkResultId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'regulationCode'
-    | 'sourceAuthority'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly referencingCheckResult: $SingleLinkAccessor<GovernorCheckResult>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166MliSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CatalogEntryId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalogEntryId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'CheckResultId'
-     */
-    readonly checkResultId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +70,39 @@ export namespace SpecBasisCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegulationCode'
+     *   display name: 'ReceiptId'
      */
-    readonly regulationCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SourceAuthority'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceAuthority: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace SpecBasisCatalogEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SpecBasisCatalogEntry, SpecBasisCatalogEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166MliReceipt, Iso3166MliReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SpecBasisCatalogEntry.Props = keyof SpecBasisCatalogEntry.Props,
-  > = $Osdk.Instance<SpecBasisCatalogEntry, OPTIONS, K>;
+    K extends keyof Iso3166MliReceipt.Props = keyof Iso3166MliReceipt.Props,
+  > = $Osdk.Instance<Iso3166MliReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SpecBasisCatalogEntry.Props = keyof SpecBasisCatalogEntry.Props,
+    K extends keyof Iso3166MliReceipt.Props = keyof Iso3166MliReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SpecBasisCatalogEntry extends $ObjectTypeDefinition {
+export interface Iso3166MliReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SpecBasisCatalogEntry';
-  primaryKeyApiName: 'catalogEntryId';
+  apiName: 'Iso3166MliReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SpecBasisCatalogEntry.ObjectSet;
-    props: SpecBasisCatalogEntry.Props;
-    linksType: SpecBasisCatalogEntry.Links;
-    strictProps: SpecBasisCatalogEntry.StrictProps;
-    requiredProps: 'catalogEntryId';
-    apiName: 'SpecBasisCatalogEntry';
-    description: 'A verified regulatory specification entry grounded in ARMDS, DGMP-DSP, RCCM-OHADA, or NIF-DGI government sources.';
-    displayName: 'Spec-Basis Catalog Entry';
+    objectSet: Iso3166MliReceipt.ObjectSet;
+    props: Iso3166MliReceipt.Props;
+    linksType: Iso3166MliReceipt.Links;
+    strictProps: Iso3166MliReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166MliReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-MLI.';
+    displayName: 'ISO3166-MLI Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,42 +160,30 @@ export interface SpecBasisCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingCheckResult: $ObjectMetadata.Link<GovernorCheckResult, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166MliSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'catalogEntryId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CatalogEntryId'
+       *   display name: 'CanonicalTargetId'
        */
-      catalogEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CheckResultId'
-       */
-      checkResultId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +205,39 @@ export interface SpecBasisCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegulationCode'
+       *   display name: 'ReceiptId'
        */
-      regulationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceAuthority'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceAuthority: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface SpecBasisCatalogEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.SpecBasisCatalogEntry';
+    rid: 'ri.Iso3166MliReceipt';
     status: 'ACTIVE';
-    titleProperty: 'catalogEntryId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SpecBasisCatalogEntry = {
+export const Iso3166MliReceipt = {
   type: 'object',
-  apiName: 'SpecBasisCatalogEntry',
+  apiName: 'Iso3166MliReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'catalogEntryId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SpecBasisCatalogEntry',
+    rid: 'ri.Iso3166MliReceipt',
   },
-} satisfies SpecBasisCatalogEntry & { internalDoNotUseMetadata: { rid: string } } as SpecBasisCatalogEntry;
+} satisfies Iso3166MliReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166MliReceipt;
